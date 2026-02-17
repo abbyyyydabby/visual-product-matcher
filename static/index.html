@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Visual Product Matcher</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>Visual Product Matcher</h1>
+
+<input type="file" id="imageInput">
+<button onclick="uploadImage()">Match</button>
+
+<div id="results"></div>
+
+<script>
+async function uploadImage() {
+    const input = document.getElementById("imageInput");
+    const file = input.files[0];
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("/match", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+
+    data.matches.forEach(match => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+            <img src="/data/catalog/${match.image}" width="150"/>
+            <p>Similarity: ${match.similarity.toFixed(4)}</p>
+        `;
+        resultsDiv.appendChild(div);
+    });
+}
+</script>
+
+</body>
+</html>
